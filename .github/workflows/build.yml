@@ -42,8 +42,8 @@ jobs:
         cd build/PodsStats-Pro.xcarchive/Products/Applications
         mkdir -p Payload
         cp -r PodsStats-Pro.app Payload/
-        zip -r ../../PodsStats-Pro.ipa Payload
-        cd ../../../..
+        zip -r ../../../PodsStats-Pro.ipa Payload
+        cd $GITHUB_WORKSPACE
         ls -la build/
         echo "✅ IPA 创建完成!"
         
