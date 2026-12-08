@@ -15,12 +15,6 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v4
       
-    - name: List available Xcode versions
-      run: |
-        echo "Available Xcode versions:"
-        ls -la /Applications/ | grep Xcode
-        xcode-select -p
-        
     - name: Select Xcode
       run: |
         sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
@@ -32,15 +26,6 @@ jobs:
     - name: Generate Xcode Project
       run: xcodegen generate
       
-    - name: Build for iOS Simulator
-      run: |
-        xcodebuild build \
-          -project PodsStats-Pro.xcodeproj \
-          -scheme PodsStats-Pro \
-          -destination "generic/platform=iOS Simulator" \
-          CODE_SIGNING_ALLOWED=NO \
-          CODE_SIGNING_REQUIRED=NO
-        
     - name: Build Archive
       run: |
         xcodebuild archive \
@@ -51,63 +36,30 @@ jobs:
           CODE_SIGNING_ALLOWED=NO \
           CODE_SIGNING_REQUIRED=NO
         
-    - name: Export IPA (Unsigned)
-      run: |
-        # 创建简化的导出选项（无签名）
-        cat > ExportOptions.plist << 'EOF'
-        <?xml version="1.0" encoding="UTF-8"?>
-        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-        <plist version="1.0">
-        <dict>
-            <key>method</key>
-            <string>development</string>
-            <key>compileBitcode</key>
-            <false/>
-            <key>stripSwiftSymbols</key>
-            <true/>
-        </dict>
-        </plist>
-        EOF
-        
-        xcodebuild -exportArchive \
-          -archivePath build/PodsStats-Pro.xcarchive \
-          -exportPath build/ \
-          -exportOptionsPlist ExportOptions.plist \
-          CODE_SIGNING_ALLOWED=NO || echo "Export failed, trying alternative method..."
-        
     - name: Create IPA from Archive
-      if: failure()
       run: |
-        # 直接从 archive 创建 IPA
+        echo "📦 正在创建 IPA..."
         cd build/PodsStats-Pro.xcarchive/Products/Applications
         mkdir -p Payload
         cp -r PodsStats-Pro.app Payload/
         zip -r ../../PodsStats-Pro.ipa Payload
         cd ../../../..
+        ls -la build/
+        echo "✅ IPA 创建完成!"
         
     - name: Upload IPA
       uses: actions/upload-artifact@v4
       with:
         name: PodsStats-Pro-iPA
-        path: build/*.ipa
+        path: build/PodsStats-Pro.ipa
         retention-days: 30
-      continue-on-error: true
-        
-    - name: Upload Archive
-      uses: actions/upload-artifact@v4
-      with:
-        name: PodsStats-Pro-Archive
-        path: build/*.xcarchive
-        retention-days: 30
-      continue-on-error: true
         
     - name: Create Release
       if: github.ref == 'refs/heads/main'
       uses: softprops/action-gh-release@v1
       with:
-        files: build/*.ipa
+        files: build/PodsStats-Pro.ipa
         tag_name: v${{ github.run_number }}
         name: Release ${{ github.run_number }}
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      continue-on-error: true
