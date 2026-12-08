@@ -107,7 +107,7 @@ struct AddDeviceView: View {
     @State private var name = ""
     @State private var brand = "Apple"
     @State private var emoji = "🎧"
-    @State private var battery = 100
+    @State private var battery: Double = 100
     @State private var totalHours = 0.0
     @State private var color = "#667eea"
     
@@ -136,8 +136,8 @@ struct AddDeviceView: View {
                 Section("状态") {
                     HStack {
                         Text("电量")
-                        Slider(value: Double($battery.wrappedValue), in: 0...100, step: 1)
-                        Text("\(battery)%")
+                        Slider(value: $battery, in: 0...100, step: 1)
+                        Text("\(Int(battery))%")
                     }
                     
                     HStack {
@@ -167,7 +167,7 @@ struct AddDeviceView: View {
                             name: name.isEmpty ? "新设备" : name,
                             brand: brand,
                             emoji: emoji,
-                            battery: battery,
+                            battery: Int(battery),
                             totalHours: totalHours,
                             color: color
                         )
